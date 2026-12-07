@@ -8,10 +8,12 @@ from typing import TypedDict
 from fastapi import FastAPI, Header, HTTPException, Request
 from pydantic import BaseModel, Field, field_validator
 from langgraph.graph import StateGraph, START, END
+from api.crud import router as crud_router
 
 log = logging.getLogger("instructor_poc")
 
 app = FastAPI(title="Instructor PoC")
+app.include_router(crud_router)
 
 @app.middleware("http")
 async def utf8_json(request: Request, call_next):
@@ -20,7 +22,7 @@ async def utf8_json(request: Request, call_next):
     if response.headers.get("content-type") == "application/json":
         response.headers["content-type"] = "application/json; charset=utf-8"
     return response
-INVISIBLE = "​‌‍⁠﻿"
+INVISIBLE = "\u200b\u200c\u200d\u2060\ufeff"
 class Query(BaseModel):
     question: str = Field(min_length=1, max_length=1000)
     live: bool = False
